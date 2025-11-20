@@ -1,0 +1,28 @@
+services:
+  address_db:
+    image: postgres:16.1
+    container_name: address_db_container
+    ports:
+      - "7432:5432"
+    environment:
+      - POSTGRES_PASSWORD=12345
+      - POSTGRES_USER=dbuser
+      - POSTGRES_DB=address
+    healthcheck:
+      test: pg_isready -q -d $$POSTGRES_DB -U $$POSTGRES_USER
+      timeout: 5s
+      interval: 5s
+      retries: 10
+
+  address_service:
+    build: .
+    image: address_service-image
+    container_name: address_service-container
+    ports:
+      - "8888:8888"
+    depends_on:
+      - address_db
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://address_db:5432/address
+      - SPRING_DATASOURCE_USERNAME=dbuser
+      - SPRING_DATASOURCE_PASSWORD=12345
